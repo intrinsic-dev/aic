@@ -231,7 +231,7 @@ def postprocess_world_xml(
     )
     xml_str = xml_str.replace("</mujoco>", weld_section + "</mujoco>")
 
-    # 6. Apply friction childclass to SC Port and NIC Card Mount bodies
+    # 7. Apply friction childclass to SC Port and NIC Card Mount bodies
     #    (matching Gazebo SDF friction parameters)
     xml_str = re.sub(
         r'(<body name="sc_port_\d+::sc_port_link")',
@@ -241,6 +241,14 @@ def postprocess_world_xml(
     xml_str = re.sub(
         r'(<body name="nic_card_mount_\d+::nic_card_mount_link")',
         r'\1 childclass="nic_card_default"',
+        xml_str,
+    )
+
+    # 8. Tag 2D baseColor PNG textures from glTF/GLB assets as sRGB so MuJoCo
+    #    gamma-decodes them properly instead of lifting dark albedo textures
+    xml_str = re.sub(
+        r'(<texture\b[^>]*type="2d"[^>]*?)colorspace="linear"',
+        r'\1colorspace="sRGB"',
         xml_str,
     )
 
