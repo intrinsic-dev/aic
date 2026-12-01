@@ -176,7 +176,7 @@ def postprocess_world_xml(
 
     # 1. Update cable_end_0 pose to tuned values
     if cable_end_pos is None:
-        cable_end_pos = "0.171400 0.020606 1.511889"
+        cable_end_pos = "0.171400 0.020606 1.484489"
     if cable_end_quat is None:
         cable_end_quat = "0.712741 0.312130 -0.052173 0.625982"
     xml_str = re.sub(
@@ -231,7 +231,7 @@ def postprocess_world_xml(
     )
     xml_str = xml_str.replace("</mujoco>", weld_section + "</mujoco>")
 
-    # 6. Apply friction childclass to SC Port and NIC Card Mount bodies
+    # 7. Apply friction childclass to SC Port and NIC Card Mount bodies
     #    (matching Gazebo SDF friction parameters)
     xml_str = re.sub(
         r'(<body name="sc_port_\d+::sc_port_link")',
@@ -241,6 +241,14 @@ def postprocess_world_xml(
     xml_str = re.sub(
         r'(<body name="nic_card_mount_\d+::nic_card_mount_link")',
         r'\1 childclass="nic_card_default"',
+        xml_str,
+    )
+
+    # 8. Tag 2D baseColor PNG textures from glTF/GLB assets as sRGB so MuJoCo
+    #    gamma-decodes them properly instead of lifting dark albedo textures
+    xml_str = re.sub(
+        r'(<texture\b[^>]*type="2d"[^>]*?)colorspace="linear"',
+        r'\1colorspace="sRGB"',
         xml_str,
     )
 
@@ -459,7 +467,7 @@ def main():
         if is_reversed:
             gripper_plug_name = "sc_plug_link"
             # Tuned values for reversed cable (sc_plug at gripper end)
-            cable_end_pos = "0.172124 0.029369 1.507828"
+            cable_end_pos = "0.172124 0.029369 1.480428"
             cable_end_quat = "0.713143 0.312161 -0.049352 0.625737"
             weld_relpose = (
                 "-0.000980 0.000693 0.180020" " 0.170140 -0.684594 0.157796 -0.691002"
